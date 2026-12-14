@@ -65,6 +65,7 @@
     "vitest-mongodb": "1.0.3"
   },
   "overrides": {
-    "joi": "18.3.2"
+    "joi": "18.3.2",
+    "mongodb": "7.9.1"
   }
 }
