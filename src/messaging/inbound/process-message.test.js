@@ -88,9 +88,44 @@ describe('Process Message test', () => {
     expect(mockMetrics.counter).toHaveBeenCalledWith('reporting-message-received-success')
     expect(uploadBlob).toHaveBeenCalledWith(
       mockLogger,
-      'reporting-events/test-service/AGREEMENT_CREATED/2023-01-01T00:00:00Z.json',
+      'reporting-events/test-service/AGREEMENT_CREATED/2023-01-01T00:00:00Z-123.json',
       JSON.stringify(validMessage)
     )
+  })
+
+  it('should validate an UNSUBMITTED_APPLICATIONS event with the publisher library and store it', async () => {
+    const publisher = await vi.importActual('@defra/grants-reporting-publisher')
+    validateReportingEvent.mockImplementation(publisher.validateReportingEvent)
+    uploadBlob.mockResolvedValueOnce(undefined)
+    const event = {
+      correlationId: 'corr-123',
+      datetime: '2026-12-15T00:00:03.120Z',
+      version: '1.3.0',
+      application: 'grants-ui-backend',
+      service: 'grants',
+      eventData: {
+        eventType: 'UNSUBMITTED_APPLICATIONS',
+        snapshotId: '0b9f6c1e-6a52-4d0e-9a57-3c1f4f1f7d11',
+        batchNumber: 1,
+        batchCount: 3,
+        applications: [
+          {
+            applicationType: 'woodland',
+            applicationId: 'ABC-123-XYZ',
+            sbi: '106284736',
+            grantVersion: '1.2.0',
+            createdAt: '2026-11-02T09:14:22.000Z',
+            lastModifiedAt: '2026-12-13T16:40:05.000Z'
+          }
+        ]
+      }
+    }
+
+    await processInputMessage(mockDb, mockMetrics, event, mockLogger, { messageId: 'msg-1' }, '1780599163000')
+
+    const [, fileName, contents] = uploadBlob.mock.calls[0]
+    expect(fileName).toBe('reporting-events/grants/UNSUBMITTED_APPLICATIONS/1780599163000-msg-1.json')
+    expect(JSON.parse(contents)).toEqual(event)
   })
 
   it('should throw error if upload fails', async () => {
@@ -164,7 +199,7 @@ describe('Process Message test', () => {
 
     expect(uploadBlob).toHaveBeenCalledWith(
       mockLogger,
-      'reporting-events/test-service/AGREEMENT_CREATED/2023-01-01T00:00:00Z.json',
+      'reporting-events/test-service/AGREEMENT_CREATED/2023-01-01T00:00:00Z-retry-msg-123.json',
       JSON.stringify(message)
     )
     expect(mockLogger.info).toHaveBeenCalledWith(
@@ -240,7 +275,11 @@ describe('Process Message test', () => {
     await processInputMessage(mockDb, mockMetrics, message, mockLogger, {}, '2023-01-01T00:00:00Z')
 
     expect(mockDb.collection).not.toHaveBeenCalled()
-    expect(uploadBlob).toHaveBeenCalled()
+    expect(uploadBlob).toHaveBeenCalledWith(
+      mockLogger,
+      'reporting-events/test-service/AGREEMENT_CREATED/2023-01-01T00:00:00Z.json',
+      JSON.stringify(message)
+    )
     expect(mockMetrics.counter).toHaveBeenCalledWith('reporting-message-received')
   })
 
