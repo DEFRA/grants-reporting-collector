@@ -25,8 +25,9 @@ export const processInputMessage = async (db, metrics, message, logger, attribut
   await metrics.counter('reporting-message-received-success')
   await metrics.counter(`reporting-message-received-success-${eventType}`)
 
-  // The message id stops events that reach the queue in the same millisecond from overwriting each other.
-  // The timestamp stays first because the processor sorts raw files by name to read them oldest first.
+  // Events sent back to back, such as the batches of a snapshot, can reach the queue in the same millisecond.
+  // Without the message id they would get the same file name and one would replace the other.
+  // The timestamp stays first: the processor sorts by name.
   const fileName = messageId ? `${sentTimestamp}-${messageId}` : sentTimestamp
 
   try {
