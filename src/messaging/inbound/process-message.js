@@ -25,8 +25,13 @@ export const processInputMessage = async (db, metrics, message, logger, attribut
   await metrics.counter('reporting-message-received-success')
   await metrics.counter(`reporting-message-received-success-${eventType}`)
 
+  // Events sent back to back, such as the batches of a snapshot, can reach the queue in the same millisecond.
+  // Without the message id they would get the same file name and one would replace the other.
+  // The timestamp stays first: the processor sorts by name.
+  const fileName = messageId ? `${sentTimestamp}-${messageId}` : sentTimestamp
+
   try {
-    await uploadBlob(logger, `reporting-events/${service}/${eventType}/${sentTimestamp}.json`, JSON.stringify(value))
+    await uploadBlob(logger, `reporting-events/${service}/${eventType}/${fileName}.json`, JSON.stringify(value))
   } catch (err) {
     logger.error(`Failed to upload Reporting event to S3: ${err.message}`)
     //rollback processed indicator if upload failed
