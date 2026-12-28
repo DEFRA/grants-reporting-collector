@@ -32,8 +32,8 @@
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1190.0",
-    "@aws-sdk/credential-providers": "3.1190.0",
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/credential-providers": "3.1194.0",
     "@defra/cdp-auditing": "0.7.0",
     "@defra/cdp-metrics": "0.6.1",
     "@defra/grants-config-utils": "1.8.0",
@@ -50,7 +50,7 @@
     "hapi-pulse": "4.0.0",
     "joi": "18.3.2",
     "mongo-locks": "3.2.0",
-    "mongodb": "7.10.0",
+    "mongodb": "7.10.1",
     "pino": "10.4.0",
     "pino-pretty": "13.2.0"
   },
